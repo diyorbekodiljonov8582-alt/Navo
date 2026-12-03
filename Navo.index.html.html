@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Navo — musiqa pleyeri</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f2ff;--card:#fff;--ink:#1d1740;--mut:#6f6896;--line:#e4def7;--ac:#ff4d7e;--ac2:#7b5cff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15112c;--card:#201a3f;--ink:#f1edff;--mut:#9d95c9;--line:#2d2656}}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.4 "Bricolage Grotesque",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#app{display:grid;grid-template-columns:220px 1fr;grid-template-rows:1fr auto;height:100%}
+nav{padding:22px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;grid-row:1/3}
+.logo{font-weight:800;font-size:26px;padding:0 10px 18px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav button{text-align:left;padding:11px 12px;border-radius:12px;font-weight:600;color:var(--mut);display:flex;gap:10px;align-items:center}
+nav button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+main{overflow-y:auto;padding:26px 28px 20px;grid-column:2}
+h1{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:2px 0 16px}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.top input[type=search]{flex:1;min-width:160px;max-width:340px;padding:10px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.btn{padding:9px 16px;border-radius:99px;font-weight:600;background:var(--card);border:1px solid var(--line)}
+.btn.p{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border:0}
+.row{display:grid;grid-template-columns:48px 1fr auto auto auto;gap:12px;align-items:center;padding:7px 8px;border-radius:14px;cursor:pointer}
+.row:hover,.row.cur{background:var(--card)}
+.row.cur .t{color:var(--ac)}
+.cv{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}
+.t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a,.d{color:var(--mut);font-size:13px}
+.ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--mut)}
+.ic:hover{background:var(--line)}.ic.f{color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.pc{background:var(--card);border-radius:18px;padding:12px;text-align:left;border:1px solid var(--line)}
+.pc .cv{width:100%;height:auto;aspect-ratio:1;border-radius:12px;font-size:36px;margin-bottom:8px}
+.empty{color:var(--mut);padding:40px 0;text-align:center}
+#bar{grid-column:2;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;padding:10px 20px;border-top:1px solid var(--line);background:var(--card)}
+.now{display:flex;gap:12px;align-items:center;min-width:0;cursor:pointer}
+.ctl{display:flex;gap:6px;align-items:center;justify-content:center}
+.pp{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:18px}
+.ic.on{color:var(--ac)}
+.pr{grid-column:1/4;display:flex;gap:10px;align-items:center;font-size:12px;color:var(--mut)}
+input[type=range]{accent-color:var(--ac);width:100%}
+.vol{display:flex;justify-content:flex-end;align-items:center;gap:6px;color:var(--mut)}.vol input{width:90px}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px;margin-right:6px}
+.eq i{width:3px;background:var(--ac);height:4px}
+.play .eq i{animation:b .7s ease-in-out infinite alternate}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes b{to{height:14px}}
+@media(prefers-reduced-motion:reduce){.play .eq i{animation:none;height:10px}}
+#modal{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:9}
+#modal.show{display:grid}
+#box{background:var(--card);border-radius:20px;padding:20px;width:min(360px,92vw);max-height:80vh;overflow:auto}
+#box input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:8px 0}
+#big{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:8;padding:20px}
+#big.show{display:flex}
+#big .cv{width:min(300px,70vw);height:min(300px,70vw);border-radius:28px;font-size:90px;box-shadow:0 20px 50px #0004}
+#big h2{font-size:28px;font-weight:800}
+@media(max-width:760px){
+#app{grid-template-columns:1fr;grid-template-rows:1fr auto auto}
+nav{grid-row:3;flex-direction:row;border:0;border-top:1px solid var(--line);padding:6px;justify-content:space-around}
+nav .logo{display:none}nav button{flex-direction:column;gap:0;font-size:11px;padding:6px 8px;text-align:center}
+main{grid-column:1;padding:18px 14px}h1{font-size:28px}
+#bar{grid-column:1;grid-template-columns:1fr auto;padding:8px 12px}
+.vol,.hide-m{display:none}.row{grid-template-columns:48px 1fr auto auto}.row .d{display:none}
+}
+</style></head><body>
+<div id="app">
+<nav id="nav"></nav><main id="main"></main>
+<div id="bar"></div>
+</div>
+<div id="modal"><div id="box"></div></div>
+<div id="big"></div>
+<input type="file" id="file" accept="audio/*" multiple hidden>
+<script>
+const $=s=>document.querySelector(s);
+const SC={m:[0,3,5,7,10],M:[0,2,4,7,9],E:[0,1,4,5,7,8,10]};
+const RAW=[["Tong shabadasi","Nur Beats",96,57,"M","triangle",330],["Samarqand tunlari","Zarafshon",84,52,"E","sawtooth",20],["Registon","Sado",104,55,"E","square",275],["Bahor yomg’iri","Lola",76,60,"M","sine",150],["Cho’l shamoli","Qizilqum",92,50,"E","sawtooth",35],["Yulduzlar yo’li","Nur Beats",112,57,"m","triangle",250],["Kechki choy","Lola",70,53,"M","sine",190],["Navro’z","Sado",120,59,"M","square",50],["Ipak yo’li","Zarafshon",100,52,"E","triangle",300],["Oy nuri","Orzu",80,55,"m","sine",230],["Seher","Orzu",88,58,"M","triangle",90],["Daryo bo’yida","Qizilqum",98,54,"m","sawtooth",205]];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const N=192;
+const TR=RAW.map((r,i)=>{const R=rng(i*97+13),sc=SC[r[4]];const pat=Array.from({length:32},()=>R()<.55?Math.floor(R()*sc.length*2):-1);
+return{id:"s"+i,title:r[0],artist:r[1],bpm:r[2],root:r[3],sc,wave:r[5],hue:r[6],pat,sd:30/r[2],dur:N*30/r[2],R:rng(i+5)}});
+let S={fav:[],hist:[],pls:[],view:"all",q:"",queue:[],qi:-1,playing:false,shuffle:false,rep:false,vol:.7};
+try{const d=JSON.parse(localStorage.getItem("navo")||"{}");S.fav=d.fav||[];S.hist=d.hist||[];S.pls=d.pls||[]}catch(e){}
+const save=()=>{try{localStorage.setItem("navo",JSON.stringify({fav:S.fav,hist:S.hist,pls:S.pls}))}catch(e){}};
+const byId=id=>TR.find(t=>t.id===id);
+const mm=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const bg=t=>`background:linear-gradient(135deg,hsl(${t.hue} 85% 58%),hsl(${(t.hue+60)%360} 80% 42%))`;
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* ---- engine ---- */
+let ctx,master,timer,t0,nextT,si=0,pausedAt=0,cur=null,aud=null,noise;
+const eng={
+ stop(){clearInterval(timer);if(master){try{master.disconnect()}catch(e){}master=null}if(aud)aud.pause()},
+ start(t,from=0){this.stop();cur=t;
+  if(t.file){aud=aud||new Audio();aud.src=t.file;aud.volume=S.vol;aud.currentTime=from;aud.onended=()=>next(true);aud.onloadedmetadata=()=>{t.dur=aud.duration;ui()};aud.play().catch(()=>{});return}
+  ctx=ctx||new AudioContext();ctx.resume();
+  if(!noise){noise=ctx.createBuffer(1,ctx.sampleRate*.2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  master=ctx.createGain();master.gain.value=S.vol*.5;master.connect(ctx.destination);
+  si=Math.floor(from/t.sd);nextT=ctx.currentTime+.05;t0=nextT-si*t.sd;
+  timer=setInterval(()=>{while(nextT<ctx.currentTime+.3){if(si>=N){clearInterval(timer);next(true);return}note(t,si,nextT);nextT+=t.sd;si++}},70)},
+ pos(){if(!cur)return 0;return cur.file?(aud?aud.currentTime:0):(master?Math.min(ctx.currentTime-t0,cur.dur):pausedAt)},
+ pause(){pausedAt=this.pos();this.stop()},
+ vol(v){if(master)master.gain.value=v*.5;if(aud)aud.volume=v}
+};
+function tone(f,type,t,d,v){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
+function note(t,i,at){const prog=[0,5,3,7][(i>>4)&3],hz=m=>440*2**((m-69)/12);
+ if(i%8===0)tone(hz(t.root-12+prog),"triangle",at,t.sd*7,.5);
+ const d=t.pat[i%32];if(d>=0){const L=t.sc.length,m=t.root+12+prog+t.sc[d%L]+12*Math.floor(d/L);tone(hz(m),t.wave,at,t.sd*1.8,.16)}
+ if(t.bpm>90&&i%4===0){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(140,at);o.frequency.exponentialRampToValueAtTime(40,at+.15);g.gain.setValueAtTime(.7,at);g.gain.exponentialRampToValueAtTime(.001,at+.18);o.connect(g);g.connect(master);o.start(at);o.stop(at+.2)}
+ if(i%2===1){const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();f.type="highpass";f.frequency.value=7000;s.buffer=noise;g.gain.setValueAtTime(.12,at);g.gain.exponentialRampToValueAtTime(.001,at+.05);s.connect(f);f.connect(g);g.connect(master);s.start(at);s.stop(at+.06)}}
+/* ---- playback ---- */
+function playList(ids,i){S.queue=ids.slice();S.qi=i;go()}
+function go(){const t=byId(S.queue[S.qi]);if(!t)return;eng.start(t);S.playing=true;S.hist=[t.id,...S.hist.filter(x=>x!==t.id)].slice(0,50);save();ui();render()}
+function toggle(){if(!cur){playList(TR.map(t=>t.id),0);return}if(S.playing){eng.pause();S.playing=false}else{eng.start(cur,pausedAt);S.playing=true}ui();render()}
+function next(auto){if(!S.queue.length)return;if(auto&&S.rep){go();return}S.qi=S.shuffle?Math.floor(Math.random()*S.queue.length):(S.qi+1)%S.queue.length;go()}
+function prev(){if(eng.pos()>3){eng.start(cur,0);return}S.qi=(S.qi-1+S.queue.length)%S.queue.length;go()}
+const fav=id=>{S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[id,...S.fav];save();render();ui()};
+/* ---- views ---- */
+const NAV=[["all","♫","Barchasi"],["fav","♥","Sevimlilar"],["pls","☰","Pleylistlar"],["hist","⟲","Eshitilganlar"]];
+function rows(ids,ctxIds){if(!ids.length)return`<div class="empty">Bu yerda hozircha qo’shiq yo’q.</div>`;
+ return ids.map(id=>{const t=byId(id),c=cur&&cur.id===id;return`<div class="row ${c?"cur":""} ${c&&S.playing?"play":""}" data-play="${id}" data-ctx="${ctxIds.join()}">
+ <div class="cv" style="${bg(t)}">${c?'<span class="eq"><i></i><i></i><i></i></span>':esc(t.title[0])}</div>
+ <div style="min-width:0"><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div>
+ <span class="d">${mm(t.dur)}</span>
+ <button class="ic ${S.fav.includes(id)?"f":""}" data-fav="${id}" aria-label="Sevimlilarga">${S.fav.includes(id)?"♥":"♡"}</button>
+ <button class="ic hide-m" data-add="${id}" aria-label="Pleylistga qo’shish">＋</button></div>`}).join("")}
+function head(h,s,extra=""){return`<div class="top"><div style="flex:1"><h1>${h}</h1><div class="sub">${s}</div></div>${extra}</div>`}
+function render(){
+ $("#nav").innerHTML=`<div class="logo">Navo</div>`+NAV.map(n=>`<button class="${S.view===n[0]||(S.view.startsWith("pl:")&&n[0]==="pls")?"on":""}" data-nav="${n[0]}"><span>${n[1]}</span>${n[2]}</button>`).join("");
+ const m=$("#main"),v=S.view;let h="";
+ const all=TR.map(t=>t.id);
+ if(v==="all"){const q=S.q.toLowerCase(),ids=all.filter(id=>{const t=byId(id);return!q||(t.title+t.artist).toLowerCase().includes(q)});
+  h=head("Barchasi",`${TR.length} ta qo’shiq`,`<button class="btn p" data-all>▶ Hammasini ijro et</button><button class="btn" data-up>Qo’shiq yuklash</button>`)+`<div class="top"><input type="search" id="q" placeholder="Qo’shiq yoki ijrochi qidiring" value="${esc(S.q)}"></div>`+rows(ids,ids)}
+ if(v==="fav")h=head("Sevimlilar",`${S.fav.length} ta qo’shiq`)+(S.fav.length?rows(S.fav,S.fav):`<div class="empty">♡ belgisini bosib qo’shiqni sevimlilarga qo’shing.</div>`);
+ if(v==="hist")h=head("Eshitilganlar","Oxirgi ijro etilganlar")+rows(S.hist,S.hist);
+ if(v==="pls")h=head("Pleylistlar",`${S.pls.length} ta pleylist`,`<button class="btn p" data-newpl>＋ Yangi pleylist</button>`)+(S.pls.length?`<div class="grid">${S.pls.map(p=>{const t=byId(p.ids[0])||TR[0];return`<button class="pc" data-pl="${p.id}"><div class="cv" style="${bg(t)}">☰</div><div class="t">${esc(p.name)}</div><div class="a">${p.ids.length} ta qo’shiq</div></button>`}).join("")}</div>`:`<div class="empty">Birinchi pleylistingizni yarating.</div>`);
+ if(v.startsWith("pl:")){const p=S.pls.find(x=>x.id===v.slice(3));if(!p){S.view="pls";return render()}
+  h=head(esc(p.name),`${p.ids.length} ta qo’shiq`,`<button class="btn p" data-plplay>▶ Ijro et</button><button class="btn" data-pldel>O’chirish</button>`)+rows(p.ids,p.ids)}
+ const sc=m.scrollTop;m.innerHTML=h;m.scrollTop=sc;const q=$("#q");if(q&&document.activeElement===document.body&&S.qf){q.focus()}
+}
+function ui(){const t=cur;
+ $("#bar").innerHTML=t?`<div class="now" data-big><div class="cv" style="${bg(t)};width:48px;height:48px">${esc(t.title[0])}</div><div style="min-width:0"><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div></div>
+ <div class="ctl"><button class="ic hide-m ${S.shuffle?"on":""}" data-sh aria-label="Aralashtirish">⇄</button><button class="ic" data-prev aria-label="Oldingi">⏮</button><button class="ic pp" data-pp aria-label="Ijro / pauza">${S.playing?"❚❚":"▶"}</button><button class="ic" data-next aria-label="Keyingi">⏭</button><button class="ic hide-m ${S.rep?"on":""}" data-rep aria-label="Takrorlash">⟳</button></div>
+ <div class="vol"><span>♪</span><input type="range" min="0" max="1" step=".01" value="${S.vol}" data-vol aria-label="Ovoz"></div>
+ <div class="pr"><span id="tc">0:00</span><input type="range" id="sk" min="0" max="1000" value="0" aria-label="Surish"><span>${mm(t.dur)}</span></div>`
+ :`<div class="now"><div class="a">Qo’shiqni tanlang yoki ▶ ni bosing</div></div><div class="ctl"><button class="ic pp" data-pp aria-label="Ijro">▶</button></div><div></div>`;
+ const b=$("#big");if(b.classList.contains("show")&&t)bigr()}
+function bigr(){const t=cur;$("#big").innerHTML=`<button class="btn" data-close style="position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px">Yopish</button><div class="cv" style="${bg(t)}">${esc(t.title[0])}</div><h2>${esc(t.title)}</h2><div class="a">${esc(t.artist)}</div><div class="ctl"><button class="ic" data-prev>⏮</button><button class="ic pp" data-pp>${S.playing?"❚❚":"▶"}</button><button class="ic" data-next>⏭</button><button class="ic ${S.fav.includes(t.id)?"f":""}" data-fav="${t.id}">${S.fav.includes(t.id)?"♥":"♡"}</button></div>`}
+setInterval(()=>{if(!cur)return;const p=eng.pos(),sk=$("#sk");if(sk&&document.activeElement!==sk)sk.value=1000*p/(cur.dur||1);const tc=$("#tc");if(tc)tc.textContent=mm(p)},250);
+/* ---- modal ---- */
+function modal(h){$("#box").innerHTML=h;$("#modal").classList.add("show")}
+const close=()=>$("#modal").classList.remove("show");
+function addTo(id){modal(`<h2 style="margin-bottom:8px">Pleylistga qo’shish</h2>${S.pls.map(p=>`<button class="row" style="width:100%;grid-template-columns:1fr" data-addto="${p.id}|${id}"><span class="t">${esc(p.name)}${p.ids.includes(id)?" ✓":""}</span></button>`).join("")}<input id="npn" placeholder="Yangi pleylist nomi"><button class="btn p" data-mk="${id}">Yaratish</button>`)}
+function newPl(){modal(`<h2>Yangi pleylist</h2><input id="npn" placeholder="Masalan: Yo’l uchun"><button class="btn p" data-mk="">Yaratish</button>`)}
+/* ---- events ---- */
+document.addEventListener("click",e=>{const g=a=>e.target.closest("["+a+"]");let x;
+ if(x=g("data-fav")){e.stopPropagation();fav(x.dataset.fav);if($("#big").classList.contains("show"))bigr();return}
+ if(x=g("data-add")){e.stopPropagation();addTo(x.dataset.add);return}
+ if(x=g("data-addto")){const[p,id]=x.dataset.addto.split("|"),pl=S.pls.find(q=>q.id===p);if(!pl.ids.includes(id))pl.ids.push(id);save();close();render();return}
+ if(x=g("data-mk")){const n=($("#npn").value||"").trim();if(!n)return;const pl={id:"p"+Date.now(),name:n,ids:x.dataset.mk?[x.dataset.mk]:[]};S.pls.push(pl);save();close();render();return}
+ if(e.target.id==="modal"){close();return}
+ if(x=g("data-play")){const ids=x.dataset.ctx.split(",");playList(ids,ids.indexOf(x.dataset.play));return}
+ if(x=g("data-nav")){S.view=x.dataset.nav;render();return}
+ if(x=g("data-pl")){S.view="pl:"+x.dataset.pl;render();return}
+ if(g("data-all")){const ids=TR.map(t=>t.id);playList(ids,0);return}
+ if(g("data-newpl")){newPl();return}
+ if(g("data-up")){$("#file").click();return}
+ if(g("data-plplay")){const p=S.pls.find(q=>"pl:"+q.id===S.view);if(p&&p.ids.length)playList(p.ids,0);return}
+ if(g("data-pldel")){S.pls=S.pls.filter(q=>"pl:"+q.id!==S.view);S.view="pls";save();render();return}
+ if(g("data-pp")){toggle();return}if(g("data-next")){next();return}if(g("data-prev")){prev();return}
+ if(g("data-sh")){S.shuffle=!S.shuffle;ui();return}if(g("data-rep")){S.rep=!S.rep;ui();return}
+ if(g("data-big")){$("#big").classList.add("show");bigr();return}
+ if(g("data-close")){$("#big").classList.remove("show")}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;S.qf=1;const p=e.target.selectionStart;render();const q=$("#q");q.focus();q.setSelectionRange(p,p)}
+ if(e.target.id==="sk"&&cur){const p=e.target.value/1000*cur.dur;if(cur.file&&aud)aud.currentTime=p;else if(S.playing)eng.start(cur,p);else pausedAt=p}
+ if(e.target.dataset.vol!==undefined){S.vol=+e.target.value;eng.vol(S.vol)}});
+$("#file").addEventListener("change",e=>{[...e.target.files].forEach((f,i)=>{const id="u"+Date.now()+i;TR.push({id,title:f.name.replace(/\.[^.]+$/,""),artist:"Mening qo’shig’im",hue:(Math.random()*360)|0,dur:0,file:URL.createObjectURL(f)})});S.view="all";render()});
+render();ui();
+</script></body></html>
